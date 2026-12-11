@@ -1,0 +1,11 @@
+src/main/java/com/busreservation/
+    model/
+        Bus.java
+        Booking.java
+        Seat.java
+        SeatStatus.java
+        Trip.java
+    service/
+        ReservationSystem.java
+    ui/
+        MainApp.java

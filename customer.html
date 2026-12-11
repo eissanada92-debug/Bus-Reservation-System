@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b31">
+  <title>SmartBus | حجز الركاب</title>
+  <link rel="stylesheet" href="customer.css?v=20261040">
+  <script src="customer.js?v=20261040" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/customer"><span class="brand-icon">▰</span><span><b>SmartBus</b><small>حجز أسهل، رحلة أريح</small></span></a>
+    <nav><a href="#trips">الرحلات والأسعار</a><a href="#stops">أماكن الانتظار</a><a href="#my-reservations">حجوزاتي</a></nav>
+    <div class="account-area"><span id="account-name"></span><button class="button secondary hidden" id="logout-button" type="button">خروج</button><button class="button primary" id="account-open" type="button">دخول / حساب جديد</button></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div><p class="eyebrow">أهلاً بك في سمارت باص</p><h1>خطوتك الجاية<br><span>على الطريق.</span></h1><p>قارن الأسعار، اعرف أماكن الانتظار، واحجز رحلتك بسهولة.</p><a class="button primary" href="#trips">شوف الرحلات والأسعار <span>←</span></a></div>
+      <div class="hero-card"><span class="hero-symbol">✦</span><strong>خط الإسكندرية</strong><p>معلومات ذكرها صاحب المشروع، ولم يتم التحقق منها</p><div class="hero-stop"><span>سيدي جابر</span><b>8:00 ص</b></div><div class="hero-stop"><span>سان ستيفانو</span><b>9:00 ص</b></div><div class="hero-stop"><span>محطة الرمل</span><b>11:00 ص</b></div></div>
+    </section>
+
+    <section class="content-section" id="trips">
+      <div class="section-heading"><div><p class="eyebrow">خطط رحلتك</p><h2>الرحلات المتاحة</h2><p>الرحلات والأسعار وأسماء المشرفين وأرقام الشركة أمثلة مكتوبة داخل البرنامج، وليست بيانات من شركة أو مصدر خارجي. أرقام التحويل ومحطات الإسكندرية أدخلها صاحب المشروع سابقًا، لكن لم يتم التحقق منها؛ تأكد منها قبل الدفع.</p></div><button class="button secondary" id="reload-trips" type="button">تحديث الرحلات</button></div>
+      <div class="trip-grid" id="trip-grid"><div class="notice">جاري تحميل الرحلات…</div></div>
+    </section>
+
+    <section class="content-section stops-section" id="stops">
+      <div class="section-heading"><div><p class="eyebrow">بيانات للتوضيح فقط</p><h2>مواقف ومواعيد كل خط</h2><p>المواقف التفصيلية أدناه افتراضية وليست أماكن حقيقية أو مواعيد تشغيل. لا تتوجه إليها؛ اسأل الشركة أو المشرف عن الموقف والموعد الفعليين قبل السفر.</p></div></div>
+      <div class="stop-grid" id="stop-grid"></div>
+    </section>
+
+    <section class="content-section my-section" id="my-reservations">
+      <div class="section-heading"><div><p class="eyebrow">حسابك</p><h2>حجوزاتي واشتراكاتي</h2><p>تابع حالة الحجز أو مراجعة إيصال الدفع من حسابك.</p></div></div>
+      <div class="my-list" id="my-list"><p class="notice">سجّل الدخول لعرض حجوزاتك واشتراكاتك.</p></div>
+    </section>
+
+    <footer><span>SmartBus Travel</span><a id="help-link" href="tel:+201000000001">مساعدة؟ اتصل بدعم الرحلة</a><a href="/admin">دخول الإدارة</a></footer>
+  </main>
+
+  <dialog class="dialog" id="account-dialog">
+    <form method="dialog" class="dialog-close"><button aria-label="إغلاق">×</button></form>
+    <p class="eyebrow">حساب الراكب</p><h2 id="account-title">تسجيل الدخول</h2>
+    <div class="auth-tabs"><button type="button" class="active" data-auth-mode="login">دخول</button><button type="button" data-auth-mode="register">حساب جديد</button></div>
+    <form id="account-form" class="form-stack">
+      <label>اسم المستخدم<input name="username" autocomplete="username" required minlength="3" maxlength="32"></label>
+      <label class="register-field hidden">الاسم بالكامل<input name="displayName" autocomplete="name" maxlength="70"></label>
+      <label class="register-field hidden">رقم الموبايل<input name="phone" type="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+      <label>كلمة المرور<input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="200"></label>
+      <p class="form-hint register-field hidden">كلمة المرور لا تقل عن 12 حرفًا. لا تستخدم كلمة مرور حساب آخر.</p>
+      <p class="form-error" id="account-error" role="alert"></p>
+      <button class="button primary full" id="account-submit" type="submit">دخول</button>
+    </form>
+  </dialog>
+
+  <dialog class="dialog wide" id="booking-dialog">
+    <form method="dialog" class="dialog-close"><button aria-label="إغلاق">×</button></form>
+    <p class="eyebrow">حجز رحلة</p><h2>اختار مقعدك وطريقة الدفع</h2>
+    <form id="booking-form" class="form-stack">
+      <input type="hidden" name="tripId"><label>المقعد<select name="seat" required></select></label>
+      <label>طريقة الدفع<select name="paymentMethod" required></select></label>
+      <div class="payment-instructions" id="booking-payment-info"></div>
+      <p class="form-hint" id="visa-note"></p>
+      <label class="receipt-field hidden">صورة إيصال التحويل (JPG / PNG / WebP، حتى 4MB)<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <p class="form-hint" id="booking-payment-hint"></p><p class="form-error" id="booking-error" role="alert"></p>
+      <button class="button primary full" type="submit">تأكيد طلب الحجز</button>
+    </form>
+  </dialog>
+
+  <dialog class="dialog wide" id="subscription-dialog">
+    <form method="dialog" class="dialog-close"><button aria-label="إغلاق">×</button></form>
+    <p class="eyebrow">اشتراك مستمر</p><h2>اشتراك شهري أو سنوي</h2>
+    <form id="subscription-form" class="form-stack">
+      <input type="hidden" name="tripId"><label>الخطة<select name="plan"><option value="monthly">شهري</option><option value="yearly">سنوي</option></select></label>
+      <div class="price-preview" id="subscription-price"></div>
+      <label>تاريخ بداية الاشتراك<input name="startDate" type="date" required></label>
+      <label>طريقة الدفع<select name="paymentMethod"></select></label><div class="payment-instructions" id="subscription-payment-info"></div>
+      <label>صورة إيصال التحويل (JPG / PNG / WebP، حتى 4MB)<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+      <p class="form-hint">سيظهر الطلب «قيد المراجعة» حتى يراجع الأدمن وصول التحويل. رفع صورة الإيصال وحده لا يؤكد الدفع.</p>
+      <p class="form-error" id="subscription-error" role="alert"></p><button class="button primary full" type="submit">إرسال طلب الاشتراك</button>
+    </form>
+  </dialog>
+
+  <aside class="customer-assistant" aria-label="مساعد الحجز">
+    <button class="assistant-toggle" id="customer-assistant-toggle" type="button" aria-expanded="false" aria-controls="customer-assistant-panel">✦ محتاج مساعدة في الحجز؟</button>
+    <section class="assistant-panel hidden" id="customer-assistant-panel">
+      <header><span class="assistant-avatar">✦</span><div><b>مساعد SmartBus</b><small>اسأل عن خط أو سعر أو اشتراك</small></div><button id="customer-assistant-close" type="button" aria-label="إغلاق المساعد">×</button></header>
+      <div class="assistant-messages" id="customer-assistant-messages" aria-live="polite"></div>
+      <form class="assistant-form" id="customer-assistant-form"><label class="sr-only" for="customer-assistant-input">اكتب سؤالك</label><input id="customer-assistant-input" maxlength="240" placeholder="مثال: سعر القاهرة للإسكندرية؟" autocomplete="off" required><button type="submit" aria-label="إرسال">↑</button></form>
+      <small class="assistant-note">مساعد إرشادي محلي يعتمد على الرحلات والأسعار المسجلة، وليس دردشة سحابية.</small>
+    </section>
+  </aside>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+</body>
+</html>

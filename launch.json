@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SmartBus - Passenger Website",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}\\smartbus_server.py",
+      "python": "${command:python.interpreterPath}",
+      "args": [
+        "--open-browser"
+      ],
+      "console": "integratedTerminal",
+      "stopOnEntry": false,
+      "justMyCode": true
+    },
+    {
+      "name": "SmartBus - Java Launcher",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "com.busreservation.ui.MainApp",
+      "projectName": "SmartBus",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a30">
+  <title>SmartBus | Reservation management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261040">
+  <script src="app.js?v=20261040" defer></script>
+</head>
+<body>
+  <main class="admin-login-screen" id="admin-login-screen">
+    <form class="admin-login-card" id="admin-login-form">
+      <a class="brand admin-login-brand" href="/customer"><span class="brand-icon">▰</span><span class="brand-copy"><strong>smartbus</strong><small>ADMINISTRATOR SIGN-IN</small></span></a>
+      <p class="eyebrow">SECURE WORKSPACE</p><h1>Admin sign-in</h1>
+      <p class="subheading">Sign in with the administrator account configured on this server. Passenger accounts cannot open this dashboard. First setup: run <code>python smartbus_server.py --create-admin</code> in a private terminal.</p>
+      <label>Username<input name="username" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="admin-login-error" id="admin-login-error" role="alert"></p>
+      <button class="primary-button" type="submit">Sign in securely</button>
+      <a class="customer-link" href="/customer">Go to the passenger booking page →</a>
+    </form>
+  </main>
+  <div class="app-shell hidden" id="admin-app">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="SmartBus home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M8 5h16a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3h-1v2h-3v-2h-8v2H9v-2H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Zm0 4v9h16V9H8Zm2 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg>
+        </span>
+        <span class="brand-copy"><strong>smartbus</strong><small>TRAVEL MANAGEMENT</small></span>
+      </a>
+
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span> Overview</button>
+        <button class="nav-item" data-view="trips"><span class="nav-icon">↗</span> Trips <span class="nav-count" id="trip-nav-count">0</span></button>
+        <button class="nav-item" data-view="bookings"><span class="nav-icon">▤</span> Bookings</button>
+        <button class="nav-item" data-view="payments"><span class="nav-icon">✓</span> Payments <span class="nav-count" id="payment-nav-count">0</span></button>
+        <button class="nav-item" data-view="subscriptions"><span class="nav-icon">◷</span> Subscriptions</button>
+        <button class="nav-item" data-view="buses"><span class="nav-icon">▰</span> Fleet</button>
+        <button class="nav-item" data-view="waitlist"><span class="nav-icon">☷</span> Waitlist</button>
+      </nav>
+      <div class="nav-caption insights-caption">INSIGHTS</div>
+      <nav class="main-nav" aria-label="Insights navigation">
+        <button class="nav-item" data-view="reports"><span class="nav-icon">▥</span> Reports</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <span class="help-symbol">✦</span>
+          <strong>Everything in<br>one place.</strong>
+          <p>Manage your fleet, trips and passengers with ease.</p>
+        </div>
+        <div class="profile">
+          <span class="avatar">SB</span>
+          <span><strong>Bus Admin</strong><small>Administrator</small></span>
+          <span class="profile-dots">···</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong id="current-breadcrumb">Overview</strong></div>
+        <div class="topbar-actions">
+          <span class="today-label" id="today-label"></span>
+          <button class="icon-button" id="export-button" title="Export backup" aria-label="Export backup">↓</button>
+          <button class="secondary-button" id="booking-toggle" type="button">Enable bookings</button>
+          <button class="secondary-button" id="admin-logout" type="button">Sign out</button>
+          <button class="primary-button compact" data-open-modal="trip-modal"><span>＋</span> New trip</button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="view active" id="view-overview">
+          <div class="welcome-row">
+            <div><p class="eyebrow">YOUR OPERATIONS AT A GLANCE</p><h1>Good morning, Admin <span class="wave">✦</span></h1><p class="subheading">Here's what's happening across your bus network today.</p></div>
+            <button class="secondary-button" id="today-trips-button">↗ <span>View today's trips</span></button>
+          </div>
+          <div class="metrics-grid">
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon purple">↗</span><span class="trend neutral">LIVE</span></div><p>Total trips</p><div class="metric-value" id="metric-trips">0</div><small>Scheduled across your network</small></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon blue">▤</span><span class="trend green">ACTIVE</span></div><p>Bookings</p><div class="metric-value" id="metric-bookings">0</div><small>Confirmed reservations</small></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon orange">▰</span><span class="trend neutral">FLEET</span></div><p>Available seats</p><div class="metric-value" id="metric-seats">0</div><small>Seats ready to be booked</small></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon green">◉</span><span class="trend green">ON TRACK</span></div><p>Occupancy rate</p><div class="metric-value"><span id="metric-occupancy">0</span><span class="metric-unit">%</span></div><div class="progress-track"><span class="progress-fill" id="occupancy-progress"></span></div></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel upcoming-panel">
+              <div class="panel-heading"><div><h2>Upcoming trips</h2><p>Your next departures</p></div><button class="text-button" data-navigate="trips">View all trips <span>→</span></button></div>
+              <div class="table-wrap"><table><thead><tr><th>TRIP & ROUTE</th><th>DEPARTURE</th><th>BUS</th><th>SEATS LEFT</th><th>FARE</th><th>STATUS</th></tr></thead><tbody id="upcoming-trips-body"></tbody></table></div>
+              <div class="empty-state hidden" id="upcoming-empty"><span>↗</span><strong>No trips scheduled</strong><small>Add your first trip to get started.</small></div>
+            </section>
+            <section class="panel activity-panel">
+              <div class="panel-heading"><div><h2>Booking activity</h2><p>Latest reservations</p></div><span class="live-dot">● LIVE</span></div>
+              <div class="activity-list" id="activity-list"></div>
+              <div class="empty-state hidden" id="activity-empty"><span>▤</span><strong>No bookings yet</strong><small>New reservations will show up here.</small></div>
+            </section>
+          </div>
+          <div class="bottom-grid">
+            <section class="panel route-panel"><div class="panel-heading"><div><h2>Popular routes</h2><p>By confirmed bookings</p></div><span class="heading-icon">⌁</span></div><div id="popular-routes" class="popular-routes"></div></section>
+            <section class="panel quick-panel"><div class="panel-heading"><div><h2>Quick actions</h2><p>Shortcuts for your workflow</p></div></div><div class="quick-actions"><button data-open-modal="booking-modal"><span class="quick-icon lavender">＋</span><span><strong>Create a booking</strong><small>Reserve a seat for a passenger</small></span><b>→</b></button><button data-open-modal="bus-modal"><span class="quick-icon mint">▰</span><span><strong>Add a new bus</strong><small>Expand your fleet</small></span><b>→</b></button></div></section>
+          </div>
+        </section>
+
+        <section class="view" id="view-trips">
+          <div class="section-title-row"><div><p class="eyebrow">ROUTE PLANNING</p><h1>Trips</h1><p class="subheading">Manage schedules, routes and seat availability. Preset fares are examples; replace them with approved prices.</p></div><button class="primary-button" data-open-modal="trip-modal">＋ Create trip</button></div>
+          <section class="panel full-panel"><div class="toolbar"><div class="search-box"><span>⌕</span><input id="trip-search" placeholder="Search trips or routes..." aria-label="Search trips"></div><select id="trip-filter" aria-label="Filter trips"><option value="all">All trips</option><option value="upcoming">Upcoming</option><option value="today">Today</option></select></div><div class="table-wrap"><table><thead><tr><th>TRIP & ROUTE</th><th>DATE & TIME</th><th>BUS</th><th>SUPERVISOR</th><th>SEATS</th><th>FARE</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="trips-body"></tbody></table></div><div class="empty-state hidden" id="trips-empty"><span>↗</span><strong>No trips match</strong><small>Create a trip or change your search.</small></div></section>
+        </section>
+
+        <section class="view" id="view-bookings">
+          <div class="section-title-row"><div><p class="eyebrow">PASSENGER MANAGEMENT</p><h1>Bookings</h1><p class="subheading">Search, review and manage passenger reservations.</p></div><button class="primary-button" data-open-modal="booking-modal">＋ New booking</button></div>
+          <section class="panel full-panel"><div class="toolbar"><div class="search-box"><span>⌕</span><input id="booking-search" placeholder="Search passenger, booking ID, route..." aria-label="Search bookings"></div><select id="booking-filter" aria-label="Filter bookings"><option value="all">All bookings</option><option value="upcoming">Upcoming trips</option></select></div><div class="table-wrap"><table><thead><tr><th>BOOKING ID</th><th>PASSENGER</th><th>TRIP</th><th>SEAT</th><th>FARE</th><th>PAYMENT</th><th>CONTACT</th><th>BOOKED ON</th><th>ACTIONS</th></tr></thead><tbody id="bookings-body"></tbody></table></div><div class="empty-state hidden" id="bookings-empty"><span>▤</span><strong>No bookings found</strong><small>Try another search or create a booking.</small></div></section>
+        </section>
+
+        <section class="view" id="view-payments">
+          <div class="section-title-row"><div><p class="eyebrow">MANUAL PAYMENT REVIEW</p><h1>Payment receipts</h1><p class="subheading">Verify that the transfer arrived in the company account before approving a booking or subscription. An uploaded image alone is not proof of payment.</p></div><button class="secondary-button" id="refresh-payments" type="button">Refresh</button></div>
+          <div class="payment-review-list" id="payment-review-list"></div>
+        </section>
+
+        <section class="view" id="view-subscriptions">
+          <div class="section-title-row"><div><p class="eyebrow">RECURRING PASSENGERS</p><h1>Subscriptions</h1><p class="subheading">Manage monthly and yearly riders; each subscriber is linked to their route supervisor.</p></div><button class="primary-button" data-open-modal="subscription-modal">＋ New subscription</button></div>
+          <div class="subscription-summary" id="subscription-summary"></div>
+          <section class="panel full-panel"><div class="toolbar"><div class="search-box"><span>⌕</span><input id="subscription-search" placeholder="Search subscriber, route or supervisor..." aria-label="Search subscriptions"></div><select id="subscription-supervisor-filter" aria-label="Filter by trip supervisor"><option value="">All supervisors</option></select><select id="subscription-filter" aria-label="Filter subscriptions"><option value="all">All subscriptions</option><option value="active">Active</option><option value="upcoming">Upcoming</option><option value="expired">Expired</option></select></div><div class="table-wrap"><table><thead><tr><th>SUBSCRIBER</th><th>CONTACT</th><th>ROUTE</th><th>PLAN</th><th>AMOUNT</th><th>VALID UNTIL</th><th>SUPERVISOR</th><th>STATUS</th></tr></thead><tbody id="subscriptions-body"></tbody></table></div><div class="empty-state hidden" id="subscriptions-empty"><span>◷</span><strong>No subscriptions found</strong><small>Add a monthly or yearly passenger subscription.</small></div></section>
+        </section>
+
+        <section class="view" id="view-buses">
+          <div class="section-title-row"><div><p class="eyebrow">FLEET MANAGEMENT</p><h1>Your fleet</h1><p class="subheading">Keep track of buses and their trip assignments.</p></div><button class="primary-button" data-open-modal="bus-modal">＋ Add bus</button></div>
+          <div class="fleet-grid" id="fleet-grid"></div><div class="empty-state hidden panel empty-panel" id="fleet-empty"><span>▰</span><strong>No buses in your fleet</strong><small>Add your first bus to start creating trips.</small><button class="primary-button" data-open-modal="bus-modal">＋ Add your first bus</button></div>
+        </section>
+
+        <section class="view" id="view-waitlist">
+          <div class="section-title-row"><div><p class="eyebrow">PASSENGER QUEUE</p><h1>Waiting list</h1><p class="subheading">Passengers waiting for a seat, in first-come-first-served order.</p></div></div>
+          <section class="panel full-panel"><div class="panel-heading queue-heading"><div><h2>Waitlist by trip</h2><p>When a booking is cancelled, the next passenger gets the seat.</p></div><span class="queue-pill" id="waitlist-total">0 waiting</span></div><div id="waitlist-content"></div></section>
+        </section>
+
+        <section class="view" id="view-reports">
+          <div class="section-title-row"><div><p class="eyebrow">DATA & PERFORMANCE</p><h1>Reports</h1><p class="subheading">Understand capacity, route performance and fleet utilization.</p></div><button class="secondary-button" id="report-export-button">↓ <span>Export data</span></button></div>
+          <div class="report-cards" id="report-cards"></div>
+          <section class="panel full-panel report-panel"><div class="panel-heading"><div><h2>Route performance</h2><p>Passenger bookings by route</p></div></div><div id="route-report"></div></section>
+        </section>
+      </div>
+      <footer class="app-footer"><span>SmartBus <span class="footer-dot">•</span> Built for smoother journeys</span><span><span class="status-online"></span> Changes saved securely on this server</span></footer>
+      <section class="company-contact" aria-label="Company contact information">
+        <div><p class="eyebrow">COMPANY & PASSENGER SUPPORT</p><strong id="company-name"></strong><a id="company-address" target="_blank" rel="noopener noreferrer"></a><small><span>Company:</span> <a id="company-phone-link"></a> <span class="contact-divider">·</span> <span>Trip support:</span> <a id="company-support-link"></a></small></div>
+        <span class="demo-contact-note">Demo-only company, address, and phone details. Replace them before real use.</span>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="bus-modal" aria-hidden="true"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="bus-modal-title"><button class="modal-close" data-close-modal aria-label="Close">×</button><div class="modal-icon lavender">▰</div><p class="eyebrow">FLEET MANAGEMENT</p><h2 id="bus-modal-title">Add a bus</h2><p class="modal-description">Add a vehicle to your fleet so it can be assigned to trips.</p><form id="bus-form"><label>Bus ID<input name="busId" placeholder="e.g. BUS-104" required maxlength="20"></label><div class="form-grid"><label>Bus model<input name="model" placeholder="e.g. Volvo 9700" required maxlength="50"></label><label>Seat capacity<input name="capacity" type="number" min="1" max="200" placeholder="40" required></label></div><div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Cancel</button><button class="primary-button" type="submit">Add bus</button></div></form></section></div>
+
+  <div class="modal-backdrop" id="trip-modal" aria-hidden="true"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="trip-modal-title"><button class="modal-close" data-close-modal aria-label="Close">×</button><div class="modal-icon mint">↗</div><p class="eyebrow">ROUTE PLANNING</p><h2 id="trip-modal-title">Create a trip</h2><p class="modal-description">Set trip and recurring subscription prices in EGP so passengers can compare before booking.</p><form id="trip-form"><label>Trip ID<input name="tripId" placeholder="e.g. TRIP-104" required maxlength="20"></label><div class="form-grid"><label>Departure city<input name="source" placeholder="Cairo" required maxlength="50"></label><label>Arrival city<input name="destination" placeholder="Alexandria" required maxlength="50"></label></div><div class="form-grid"><label>Departure date<input name="date" type="date" required></label><label>Departure time<input name="time" type="time" required></label></div><label>Assign bus<select name="busId" id="trip-bus-select" required></select></label><div class="form-grid"><label>Trip fare (EGP)<input name="price" type="number" min="0" step="0.01" placeholder="250" required></label><label>Monthly plan (EGP)<input name="monthlyPrice" type="number" min="0" step="0.01" placeholder="4500" required></label></div><label>Yearly plan (EGP)<input name="yearlyPrice" type="number" min="0" step="0.01" placeholder="48000" required></label><div class="form-grid"><label>Trip supervisor<input name="supervisorName" placeholder="Supervisor name" required maxlength="60"></label><label>Supervisor phone<input name="supervisorPhone" type="tel" placeholder="01xxxxxxxxx" required maxlength="24"></label></div><div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Cancel</button><button class="primary-button" type="submit">Create trip</button></div></form></section></div>
+
+  <div class="modal-backdrop" id="pricing-modal" aria-hidden="true"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pricing-modal-title"><button class="modal-close" data-close-modal aria-label="Close">×</button><div class="modal-icon lavender">EGP</div><p class="eyebrow">FARE MANAGEMENT</p><h2 id="pricing-modal-title">Update trip prices</h2><p class="modal-description" id="pricing-route-label"></p><form id="pricing-form"><input name="tripId" type="hidden"><label>Single trip fare (EGP)<input name="price" type="number" min="0" step="0.01" required></label><label>Monthly subscription (EGP)<input name="monthlyPrice" type="number" min="0" step="0.01" required></label><label>Yearly subscription (EGP)<input name="yearlyPrice" type="number" min="0" step="0.01" required></label><div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Cancel</button><button class="primary-button" type="submit">Save prices</button></div></form></section></div>
+
+  <div class="modal-backdrop" id="booking-modal" aria-hidden="true"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title"><button class="modal-close" data-close-modal aria-label="Close">×</button><div class="modal-icon blue">▤</div><p class="eyebrow">PASSENGER MANAGEMENT</p><h2 id="booking-modal-title">Create a booking</h2><p class="modal-description">Choose a trip, pick an available seat and add passenger details.</p><form id="booking-form"><label>Select trip<select name="tripId" id="booking-trip-select" required></select></label><div class="trip-support-card" id="trip-support-card"></div><div class="seat-picker"><div class="seat-picker-heading"><strong>Choose a seat</strong><span><i class="seat-legend available"></i> Available <i class="seat-legend selected"></i> Selected <i class="seat-legend taken"></i> Booked</span></div><div class="seat-grid" id="seat-grid"></div></div><input name="seatNumber" id="booking-seat-number" type="hidden" required><div class="form-grid"><label>Passenger name<input name="name" placeholder="Full name" required maxlength="70"></label><label>Phone number<input name="phone" type="tel" placeholder="01xxxxxxxxx" required maxlength="24"></label></div><label>National ID<input name="nationalId" placeholder="ID number" required maxlength="30"></label><label>Payment method<select name="paymentMethod" required><option value="cash">Cash to the company/supervisor</option><option value="vodafone_cash">Vodafone Cash</option><option value="instapay">InstaPay</option><option value="visa">Visa (record only)</option></select></label><p class="payment-note">Demo only: the method is recorded, not charged. No card details are collected. E-wallet and card payments need a real payment provider to process.</p><div class="policy-note"><strong>Cancellation policy</strong><span>Cancel at least 1 hour before departure. Cancellation is locked during the final hour. Any refunds are handled separately; this demo does not issue them automatically.</span></div><div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Cancel</button><button class="primary-button" type="submit">Confirm booking</button></div></form><button class="waitlist-link" id="join-waitlist-button" type="button">All seats taken? Join the waiting list →</button></section></div>
+
+  <div class="modal-backdrop" id="subscription-modal" aria-hidden="true"><section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="subscription-modal-title"><button class="modal-close" data-close-modal aria-label="Close">×</button><div class="modal-icon lavender">◷</div><p class="eyebrow">RECURRING PASSENGER</p><h2 id="subscription-modal-title">Create a subscription</h2><p class="modal-description">Register a passenger for a route; the assigned trip supervisor will be shown to the admin team.</p><form id="subscription-form"><label>Route<select name="tripId" id="subscription-trip-select" required></select></label><div class="trip-support-card" id="subscription-trip-details"></div><label>Plan<select name="plan" id="subscription-plan" required><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><div class="subscription-price-preview" id="subscription-price-preview"></div><div class="form-grid"><label>Passenger name<input name="name" placeholder="Full name" required maxlength="70"></label><label>Phone number<input name="phone" type="tel" placeholder="01xxxxxxxxx" required maxlength="24"></label></div><label>National ID<input name="nationalId" placeholder="ID number" required maxlength="30"></label><label>Start date<input name="startDate" type="date" required></label><label>Payment method<select name="paymentMethod" required><option value="cash">Cash to the company/supervisor</option><option value="vodafone_cash">Vodafone Cash</option><option value="instapay">InstaPay</option><option value="visa">Visa (record only)</option></select></label><p class="payment-note">Prices are set by the admin and displayed in EGP. This demo records the chosen payment method; it does not process payments.</p><div class="modal-actions"><button type="button" class="secondary-button" data-close-modal>Cancel</button><button class="primary-button" type="submit">Save subscription</button></div></form></section></div>
+
+  <aside class="booking-assistant" id="booking-assistant" aria-label="SmartBus booking assistant">
+    <button class="assistant-toggle" id="assistant-toggle" type="button" aria-expanded="false" aria-controls="assistant-panel"><span>✦</span> Need booking help?</button>
+    <section class="assistant-panel hidden" id="assistant-panel" aria-label="Booking assistant chat">
+      <header class="assistant-header"><span class="assistant-avatar">✦</span><div><strong>SmartBus booking assistant</strong><small>Ask about routes, fares or subscriptions</small></div><button id="assistant-close" type="button" aria-label="Close assistant">×</button></header>
+      <div class="assistant-messages" id="assistant-messages" aria-live="polite"></div>
+      <form class="assistant-form" id="assistant-form"><label class="sr-only" for="assistant-input">Ask about booking</label><input id="assistant-input" name="question" placeholder="مثال: سعر القاهرة للإسكندرية؟" autocomplete="off" maxlength="240" required><button type="submit" aria-label="Send message">↑</button></form>
+      <small class="assistant-disclaimer">Guided on-device helper (not connected to a cloud AI). Sample fares need admin confirmation.</small>
+    </section>
+  </aside>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+</body>
+</html>

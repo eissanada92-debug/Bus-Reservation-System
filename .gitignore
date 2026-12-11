@@ -1,0 +1,4 @@
+smartbus.sqlite3
+smartbus.sqlite3-shm
+smartbus.sqlite3-wal
+__pycache__/
